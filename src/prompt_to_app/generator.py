@@ -1,6 +1,7 @@
 import json
 from html import escape
 from .local_files import write_generated_files
+from .fallback_templates import template_files
 from pathlib import Path
 from .prompts import GENERATOR_SYSTEM
 from .ollama import chat, OllamaError
@@ -8,9 +9,11 @@ from .llm import LLM
 from .models import AppPlan
 
 def _fallback_files(plan):
+    template=template_files(plan.name)
+    if template is not None: return template
     if plan.name=="habit-tracker":
         return {"index.html":"<!doctype html><html><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>Habit Tracker</title><link rel='stylesheet' href='style.css'></head><body><main><h1>Habit Tracker</h1><p>Build consistency one habit at a time.</p><button id='add-habit'>Add habit</button><ul id='habits'></ul><p id='status'></p></main><script type='module' src='app.js'></script></body></html>","style.css":"body{font-family:system-ui,sans-serif;max-width:760px;margin:80px auto;padding:24px}button{padding:10px 16px}","app.js":"const b=document.querySelector('#add-habit'),l=document.querySelector('#habits'),s=document.querySelector('#status');b.onclick=()=>{const i=document.createElement('li');i.textContent='New habit';l.append(i);s.textContent='Habit added'}"}
-    return {"index.html":f"<!doctype html><html><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>{escape(plan.name)}</title><link rel='stylesheet' href='style.css'></head><body><main><h1>{escape(plan.name)}</h1><p>{escape(plan.description)}</p></main><script type='module' src='app.js'></script></body></html>","style.css":"body{font-family:system-ui,sans-serif;max-width:760px;margin:80px auto;padding:24px}","app.js":"console.log('App is working')"}
+    return {"index.html":f"<!doctype html><html><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>{escape(plan.name)}</title><link rel='stylesheet' href='style.css'></head><body><main><h1>{escape(plan.name)}</h1><p>Offline placeholder: requested functionality has not been implemented.</p><p>{escape(plan.description)}</p></main><script type='module' src='app.js'></script></body></html>","style.css":"body{font-family:system-ui,sans-serif;max-width:760px;margin:80px auto;padding:24px}","app.js":"console.log('App is working')"}
 
 def _research_text(research):
     return json.dumps(research,ensure_ascii=False,indent=2) if research else "No external research was supplied."
