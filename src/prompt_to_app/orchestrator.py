@@ -1,3 +1,4 @@
+from .local_files import write_generated_files
 from .planner import plan
 from .generator import generate
 from .verifier import verify
@@ -30,8 +31,7 @@ def build(prompt, output_dir="./generated-app", model="qwen2.5-coder:7b", base_u
     while errors and repairs<max_repairs:
         current={str(p.relative_to(project_dir)):p.read_text(encoding="utf-8") for p in project_dir.rglob("*") if p.is_file() and "artifacts" not in p.parts}
         result=repair(app.description,current,errors,model=model,base_url=base_url,llm=llm)
-        for name,content in result.files.items():
-            path=project_dir/name; path.parent.mkdir(parents=True,exist_ok=True); path.write_text(content,encoding="utf-8")
+        write_generated_files(project_dir, result.files)
         ensure_deployment_metadata(project_dir)
         errors=verify(project_dir)
         if browser and url and not errors: errors.extend(check(project_dir,url,app.tests))
