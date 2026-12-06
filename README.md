@@ -120,3 +120,7 @@ result = factory.build("Build a small habit tracker")
 No credentials or automated real-provider deployment were available during CI. Contract tests use an in-memory fake transport, and the existing CLI smoke test is local. **Do not treat this as production-ready until a controlled real GitHub/Vercel integration test, free-quota review and sandbox isolation are complete.** Failed deployments may leave a private GitHub repository and Vercel project for deliberate manual cleanup. Vercel project creation requires the account's GitHub integration to have repository access.
 
 API references: [Vercel project creation](https://vercel.com/docs/projects/managing-projects), [Vercel deployments](https://vercel.com/docs/deployments), [GitHub Git Data API](https://docs.github.com/en/rest/git).
+
+## Offline starter templates
+
+When local model generation is unavailable, calculator, notes, expense tracker and study planner prompts can use deterministic starters (arithmetic, local persistence, expense totals and study completion). The habit tracker retains its existing starter. These are limited templates, not arbitrary prompt fulfillment. Unsupported prompts produce a visibly labelled placeholder; basic verification is not proof of requested functionality. Run `python tests/offline_browser_smoke.py` after installing the browser extra and Chromium for functional checks.

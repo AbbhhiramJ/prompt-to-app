@@ -1,5 +1,6 @@
 import json
 from .models import AppPlan
+from .fallback_templates import fallback_name
 from .prompts import PLANNER_SYSTEM
 from .llm import LLM, OllamaLLM
 from .ollama import OllamaError
@@ -7,8 +8,9 @@ from .ollama import OllamaError
 ALLOWED_TESTS={"page_load","text_visible","click","text_visible_after_click"}
 
 def _fallback(prompt):
-    habit="habit" in prompt.lower()
-    return AppPlan(name="habit-tracker" if habit else "generated-app",description=prompt.strip(),stack=["html","css","javascript"],files=["index.html","style.css","app.js"],run_command="python -m http.server 8000",tests=([{"type":"page_load"},{"type":"text_visible","text":"Habit Tracker"},{"type":"click","selector":"#add-habit"},{"type":"text_visible_after_click","text":"Habit added"}] if habit else [{"type":"page_load"}]))
+    name=fallback_name(prompt)
+    habit=name=="habit-tracker"
+    return AppPlan(name=name,description=prompt.strip(),stack=["html","css","javascript"],files=["index.html","style.css","app.js"],run_command="python -m http.server 8000",tests=([{"type":"page_load"},{"type":"text_visible","text":"Habit Tracker"},{"type":"click","selector":"#add-habit"},{"type":"text_visible_after_click","text":"Habit added"}] if habit else [{"type":"page_load"}]))
 
 def _research_text(research):
     return json.dumps(research,ensure_ascii=False,indent=2) if research else "No external research was supplied."

@@ -23,9 +23,13 @@ def main()->int:
             args.prompt,args.output,model=args.model,base_url=args.ollama_url,
             serve=args.serve and not args.cloud,browser=args.browser and not args.cloud,
             port=args.port,max_repairs=args.max_repairs,llm=llm)
-    except CloudLLMError as exc:
-        print(f"cloud generation failed: {exc}"); return 1
+    except (CloudLLMError, ValueError) as exc:
+        print(f"generation failed: {exc}"); return 1
     print(f"project: {project_dir}\nname: {plan.name}\nstack: {', '.join(plan.stack)}\nfiles: {', '.join(plan.files)}\nrepairs: {repairs}")
+    if errors:
+        print("verification: failed")
+        for error in errors: print(f"- {error}")
+        return 1
     if args.cloud:
         try:
             cloud_url=deploy({str(p.relative_to(project_dir)):p.read_text(encoding="utf-8") for p in project_dir.rglob("*") if p.is_file() and ".git" not in p.parts},name=args.cloud_name)
@@ -33,10 +37,6 @@ def main()->int:
             print(f"cloud deployment failed: {exc}"); return 1
         print(f"url: {cloud_url}"); return 0
     if url: print(f"url: {url}")
-    if errors:
-        print("verification: failed")
-        for error in errors: print(f"- {error}")
-        return 1
     print("verification: passed"); return 0
 
 if __name__=="__main__":

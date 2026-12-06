@@ -9,7 +9,7 @@ from prompt_to_app.runner import wait_for_http
 
 def test_build_creates_fallback_project(tmp_path):
     app_plan, project_dir, errors, url, repairs = build("Build a tiny notes app", tmp_path / "app", base_url="http://127.0.0.1:1")
-    assert app_plan.name == "generated-app"
+    assert app_plan.name == "notes"
     assert project_dir.exists()
     assert errors == []
     assert url is None
