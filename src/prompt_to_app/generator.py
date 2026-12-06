@@ -41,8 +41,10 @@ def generate(plan, output_dir, model="qwen2.5-coder:7b", base_url="http://127.0.
         raw=chat(GENERATOR_SYSTEM,prompt,model,base_url) if llm is None else llm.generate(GENERATOR_SYSTEM,prompt)
         data=json.loads(raw)
         files={str(x["path"]):str(x["content"]) for x in data["files"]}
+        plan.generation_mode="model"
     except (OSError,OllamaError,ValueError,KeyError,TypeError,json.JSONDecodeError):
         files=_fallback_files(plan)
+        plan.generation_mode="placeholder" if plan.name=="generated-app" or (plan.name!="habit-tracker" and template_files(plan.name) is None) else "template"
     if normalize: files=_normalize_files(files)
     write_generated_files(root, files)
     return root

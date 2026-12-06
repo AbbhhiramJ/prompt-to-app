@@ -124,3 +124,7 @@ API references: [Vercel project creation](https://vercel.com/docs/projects/manag
 ## Offline starter templates
 
 When local model generation is unavailable, calculator, notes, expense tracker and study planner prompts can use deterministic starters (arithmetic, local persistence, expense totals and study completion). The habit tracker retains its existing starter. These are limited templates, not arbitrary prompt fulfillment. Unsupported prompts produce a visibly labelled placeholder; basic verification is not proof of requested functionality. Run `python tests/offline_browser_smoke.py` after installing the browser extra and Chromium for functional checks.
+
+## Local preview safety boundary
+
+The local CLI preview serves static files via a trusted loopback-only HTTP server. Model-supplied run commands are not executed. Use a fresh empty output directory per build. Browser previews have a restrictive CSP and are closed after verification. An unsupported offline placeholder is not a successful CLI result; offline fallback is not automatically sent to the cloud. This does not isolate arbitrary generated server-side code or constitute a hardened multi-tenant execution sandbox. Treat generated code as untrusted and review before external deployment.

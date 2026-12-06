@@ -9,3 +9,5 @@ class AppPlan:
     files: List[str] = field(default_factory=list)
     run_command: str = ""
     tests: List[dict[str, Any]] = field(default_factory=list)
+
+    generation_mode: str = "unknown"
