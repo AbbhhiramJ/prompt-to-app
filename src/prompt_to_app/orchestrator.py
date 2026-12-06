@@ -1,3 +1,4 @@
+from pathlib import Path
 from .local_files import write_generated_files
 from .planner import plan
 from .generator import generate
@@ -15,6 +16,9 @@ from .deployment import ensure_deployment_metadata
 def build(prompt, output_dir="./generated-app", model="qwen2.5-coder:7b", base_url="http://127.0.0.1:11434", serve=False, port=8000, max_repairs=2, browser=False, visual=False, llm: LLM|None=None, research: ResearchEngine|None=None, synthesizer: Synthesizer|None=None):
     if not prompt.strip(): raise ValueError("Prompt cannot be empty")
     if max_repairs<0: raise ValueError("max_repairs must be >= 0")
+    destination=Path(output_dir)
+    if destination.is_symlink() or (destination.exists() and (not destination.is_dir() or any(destination.iterdir()))):
+        raise ValueError("Use a fresh, empty output directory for each build")
     research_data=research.run(prompt).as_dict() if research else {}
     blueprint=synthesize(prompt,research_data,synthesizer=synthesizer,llm=llm,model=model).as_dict()
     enriched=dict(research_data); enriched["app_blueprint"]=blueprint
