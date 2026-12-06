@@ -31,12 +31,18 @@ def main()->int:
         for error in errors: print(f"- {error}")
         return 1
     if args.cloud:
+        if plan.generation_mode != "model":
+            print("cloud deployment blocked: model generation was unavailable; review the offline output instead")
+            return 1
         try:
             cloud_url=deploy({str(p.relative_to(project_dir)):p.read_text(encoding="utf-8") for p in project_dir.rglob("*") if p.is_file() and ".git" not in p.parts},name=args.cloud_name)
         except VercelError as exc:
             print(f"cloud deployment failed: {exc}"); return 1
         print(f"url: {cloud_url}"); return 0
-    if url: print(f"url: {url}")
+    if url: print(f"local verification URL (server stopped): {url}")
+    print(f"generation mode: {plan.generation_mode}")
+    if plan.generation_mode == "placeholder":
+        print("requested app was not implemented"); return 1
     print("verification: passed"); return 0
 
 if __name__=="__main__":
